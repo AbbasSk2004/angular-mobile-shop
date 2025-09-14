@@ -1,0 +1,32 @@
+<!-- Featured Products -->
+<div class="section-title" id="featuredProducts">
+    <h2>FEATURED PRODUCTS</h2>
+    <p class="section-subtitle">Explore all our available devices</p>
+  </div>
+  
+  <div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger text-center" role="alert">
+    Failed to load products. Please try again later.
+  </div>
+ 
+  <div *ngIf="!loading && !error" class="featured-products-container">
+    <div class="featured-products-grid">
+      <div *ngFor="let item of items" class="card clickable" [routerLink]="['/product', item.id]">
+        <img [src]="item.imageUrl" class="card-img-top" [alt]="item.name">
+        <div class="card-body text-center">
+          <h5 class="card-title">{{ item.name }}</h5>
+          <p class="card-text">{{ item.description }}</p>
+          <div class="price-tag">${{ item.price.toFixed(2) }}</div>
+        </div>
+      </div>
+      
+      <div *ngIf="items.length === 0" class="w-100 text-center p-5">
+        <p>No products available at the moment.</p>
+      </div>
+    </div>
+  </div>

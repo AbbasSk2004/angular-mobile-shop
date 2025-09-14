@@ -1,0 +1,23 @@
+.container {
+  min-height: 70vh;
+}
+
+img {
+  max-height: 500px;
+  object-fit: contain;
+  width: 100%;
+}
+
+h1 {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.lead {
+  margin-bottom: 2rem;
+}
+
+.text-primary {
+  font-size: 2rem;
+  font-weight: 700;
+} 

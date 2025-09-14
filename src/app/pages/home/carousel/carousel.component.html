@@ -1,0 +1,57 @@
+<!-- Carousel Section -->
+<div class="carousel-section">
+    <div class="section-title">
+      <h2>PREMIUM COLLECTION</h2>
+      <p class="section-subtitle">Our top 5 most premium devices</p>
+    </div>
+    
+    <div class="carousel-container">
+      <div *ngIf="loading" class="text-center p-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="alert alert-danger text-center" role="alert">
+        Failed to load premium items. Please try again later.
+      </div>
+      
+      <div *ngIf="!loading && !error && topItems.length > 0" id="myCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+          <ng-container *ngFor="let item of topItems; let i = index">
+            <button type="button" data-bs-target="#myCarousel" [attr.data-bs-slide-to]="i" [class.active]="i === 0"></button>
+          </ng-container>
+        </div>
+        <div class="carousel-inner">
+          <ng-container *ngFor="let item of topItems; let i = index">
+            <div class="carousel-item" [class.active]="i === 0">
+              <div class="carousel-image-container">
+                <img [src]="item.imageUrl" class="d-block w-100" [alt]="item.name">
+              </div>
+              <div class="carousel-caption">
+                <div class="caption-content">
+                  <h3>{{ item.name }}</h3>
+                  <p>{{ item.description }}</p>
+                  <div class="price-tag">${{ item.price.toFixed(2) }}</div>
+                  <a [routerLink]="['/product', item.id]" class="btn btn-outline-light btn-sm">View Details</a>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#myCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#myCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+      </div>
+
+      <div *ngIf="!loading && !error && topItems.length === 0" class="alert alert-info text-center" role="alert">
+        No premium items available at the moment.
+      </div>
+    </div>
+  </div>
+<!-- End of Carousel Section -->

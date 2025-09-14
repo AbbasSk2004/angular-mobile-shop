@@ -1,0 +1,247 @@
+<!-- Custom Admin Navbar -->
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="/admin">Mobile Shop Admin</a>
+    <a class="logout-link" routerLink="/login">Logout</a>
+  </div>
+</nav>
+
+
+  
+ 
+
+  <!-- Add New Item Form -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h3>Add New Item</h3>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="addItem()" #itemForm="ngForm">
+        <div class="mb-3">
+          <label for="name" class="form-label">Name</label>
+          <input type="text" class="form-control" id="name" name="name" 
+                 [(ngModel)]="newItem.name" required>
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" name="description" 
+                    [(ngModel)]="newItem.description" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="price" class="form-label">Price</label>
+          <input type="number" class="form-control" id="price" name="price" 
+                 [(ngModel)]="newItem.price" required min="0" step="0.01">
+        </div>
+        <div class="mb-3">
+          <label for="imageUrl" class="form-label">Image</label>
+          <div class="input-group">
+            <input type="file" class="form-control" id="imageFile" #imageFileInput (change)="onFileSelected($event)" accept="image/*" [disabled]="isLoading">
+          </div>
+
+        </div>
+        <div class="mb-3" *ngIf="imagePreview">
+          <label class="form-label">Image Preview</label>
+          <img [src]="imagePreview" class="img-thumbnail" style="max-width: 200px;" alt="Item preview">
+        </div>
+        <button type="submit" class="btn btn-primary" [disabled]="!itemForm.form.valid || isLoading">
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+          {{ isLoading ? 'Adding...' : 'Add Item' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Items List</h3>
+    </div>
+    <div class="card-body">
+      <div *ngIf="isLoading" class="text-center py-3">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+      <div class="table-responsive" *ngIf="!isLoading">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Price</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items">
+              <td>
+                <img [src]="item?.imageUrl" class="img-thumbnail" style="max-width: 50px;" alt="Item image">
+              </td>
+              <td>{{ item?.name }}</td>
+              <td>{{ item?.description }}</td>
+              <td>${{ item?.price?.toFixed(2) }}</td>
+              <td>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-info me-1" (click)="viewItem(item)">
+                    View
+                  </button>
+                  <button class="btn btn-sm btn-warning me-1" (click)="startEdit(item)">
+                    Edit
+                  </button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteItem(item?.id)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="items.length === 0">
+              <td colspan="5" class="text-center">No items found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+<!-- View Modal -->
+<div class="modal" [class.show]="viewingItem" [style.display]="viewingItem ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" *ngIf="viewingItem">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ viewingItem.name }}</h5>
+        <button type="button" class="btn-close" (click)="closeView()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img [src]="viewingItem.imageUrl" class="img-fluid mb-3" style="max-height: 300px;" alt="Item image">
+        <p><strong>Description:</strong> {{ viewingItem.description }}</p>
+        <p><strong>Price:</strong> ${{ viewingItem.price.toFixed(2) }}</p>
+        <p><strong>Created:</strong> {{ viewingItem.createdAt | date:'medium' }}</p>
+        <p *ngIf="viewingItem.updatedAt"><strong>Last Updated:</strong> {{ viewingItem.updatedAt | date:'medium' }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeView()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" [class.show]="editingItem" [style.display]="editingItem ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" *ngIf="editingItem">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit {{ editingItem.name }}</h5>
+        <button type="button" class="btn-close" (click)="closeEdit()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form #editForm="ngForm">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" [(ngModel)]="editingItem.name" name="edit-name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" [(ngModel)]="editingItem.description" name="edit-description" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Price</label>
+            <input type="number" class="form-control" [(ngModel)]="editingItem.price" name="edit-price" required min="0" step="0.01">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Image</label>
+            <div class="input-group">
+              <input type="file" class="form-control" (change)="onEditFileSelected($event)" accept="image/*">
+            </div>
+            <small class="form-text text-muted">Select a new image file (max 5MB) or keep the existing one</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Current Image</label>
+            <img [src]="editingItem.imageUrl" class="img-thumbnail d-block" style="max-width: 200px;" alt="Item image">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeEdit()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="updateItem()" [disabled]="!editForm.form.valid">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="viewingItem || editingItem"></div>
+<!-- Password Change Section -->
+<div class="card mb-4">
+    <div class="card-header" role="button" (click)="togglePasswordSection()" style="cursor: pointer;">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Change Admin Password</h5>
+        <i class="bi" [ngClass]="isPasswordSectionVisible ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </div>
+    </div>
+    <div class="card-body" [ngStyle]="{'display': isPasswordSectionVisible ? 'block' : 'none'}">
+      <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
+        <div class="mb-3">
+          <label for="newPassword" class="form-label">New Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="newPassword" 
+            name="newPassword"
+            [(ngModel)]="newPassword"
+            required
+            minlength="4">
+        </div>
+        <div class="mb-3">
+          <label for="confirmPassword" class="form-label">Confirm Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="confirmPassword" 
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required>
+        </div>
+        <div *ngIf="passwordError" class="alert alert-danger">
+          {{ passwordError }}
+        </div>
+        <div *ngIf="passwordSuccess" class="alert alert-success">
+          {{ passwordSuccess }}
+        </div>
+        <button type="submit" class="btn btn-primary" [disabled]="!passwordForm.valid">
+          Change Password
+        </button>
+      </form>
+    </div>
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        Mobile Shop Admin
+      </div>
+      <div >
+        <p>&copy; {{ currentYear }} Mobile Shop Admin. All rights reserved.</p>
+      </div>
+      <div class="footer-social">
+        <a href="#" title="Facebook">
+          <i class="fab fa-facebook"></i>
+        </a>
+        <a href="#" title="Twitter">
+          <i class="fab fa-twitter"></i>
+        </a>
+        <a href="#" title="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="#" title="LinkedIn">
+          <i class="fab fa-linkedin"></i>
+        </a>
+      </div>
+      
+    </div>
+ 
+  </div>
+</footer>

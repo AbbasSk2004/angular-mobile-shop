@@ -1,0 +1,222 @@
+/* Carousel Section Styles */
+.carousel-section {
+  margin: 60px 0;
+  padding: 0 15px;
+  background-color: #ffffff;
+  
+
+  .section-title {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+    background-color: #ffffff;
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 2.5rem;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: inline-block;
+      padding: 0 1rem;
+      background: #fff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-subtitle {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #666;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--accent-color);
+      z-index: 0;
+    }
+  }
+}
+
+/* Carousel Container */
+.carousel-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-image-container {
+  position: relative;
+  width: 100%;
+  padding-top: 50%;
+  overflow: hidden;
+
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background-color: #f8f9fa;
+  }
+}
+
+/* Caption Styles */
+.carousel-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4));
+  text-align: left;
+  transition: all 0.3s ease;
+
+  .caption-content {
+    padding: 25px;
+    max-width: 80%;
+    margin: 0 auto;
+  }
+
+  h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  p {
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: #f0f0f0;
+    margin-bottom: 15px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .btn {
+    transition: all 0.3s ease;
+    border-width: 2px;
+    font-weight: 600;
+
+    &:hover {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+    }
+  }
+}
+
+/* Carousel Indicators */
+.carousel-indicators {
+  bottom: 20px;
+
+  button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 5px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+
+    &.active {
+      background-color: var(--accent-color);
+    }
+  }
+}
+
+/* Carousel Controls */
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5%;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+}
+
+/* Responsive Media Queries */
+@media (max-width: 992px) {
+  .carousel-image-container {
+    padding-top: 60%;
+  }
+
+  .carousel-caption h3 {
+    font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .carousel-image-container {
+    padding-top: 70%;
+  }
+
+  .carousel-caption {
+    .caption-content {
+      padding: 15px;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .carousel-section .section-title h2 {
+    font-size: 2rem;
+  }
+
+  .carousel-image-container {
+    padding-top: 80%;
+  }
+
+  .carousel-caption {
+    .caption-content {
+      max-width: 90%;
+      padding: 10px;
+    }
+
+    h3 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      display: none;
+    }
+
+    .btn {
+      padding: 3px 8px;
+      font-size: 0.8rem;
+    }
+  }
+}
